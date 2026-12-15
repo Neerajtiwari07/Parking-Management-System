@@ -1,0 +1,9 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+myproject/db.sqlite3
+myproject/database_backups/
+.env
+.vscode/
+.idea/

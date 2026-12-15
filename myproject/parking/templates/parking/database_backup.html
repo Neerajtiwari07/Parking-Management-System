@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Backup Management</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f5f7fb;
+        }
+
+        .navbar {
+            background: #172554;
+        }
+
+        .page-title {
+            color: #172554;
+            font-weight: 700;
+        }
+
+        .content-card {
+            border: none;
+            border-radius: 12px;
+        }
+
+        .backup-icon {
+            font-size: 42px;
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark px-4 py-3">
+    <a href="/" class="navbar-brand fw-bold">
+        Parking Management System
+    </a>
+
+    <a href="/" class="btn btn-outline-light btn-sm">
+        Dashboard
+    </a>
+</nav>
+
+<div class="container py-4">
+
+    <h3 class="page-title">Database Backup Management</h3>
+
+    <p class="text-muted">
+        Create and manage SQLite database backup copies.
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card content-card shadow-sm p-4 mb-4">
+
+        <div class="text-center">
+
+            <div class="backup-icon mb-3">🗄️</div>
+
+            <h5 class="fw-bold">Create Database Backup</h5>
+
+            <p class="text-muted">
+                Create a separate copy of your parking system database.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <button type="submit" class="btn btn-primary px-4">
+                    Create Backup
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="card content-card shadow-sm p-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Available Backups</h5>
+
+            <span class="badge bg-primary">
+                {{ total_backups }} Backups
+            </span>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Backup File Name</th>
+                        <th>File Size</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for backup in backup_files %}
+
+                    <tr>
+                        <td>{{ backup.name }}</td>
+                        <td>{{ backup.size }} KB</td>
+                        <td>
+                            <span class="badge bg-success">
+                                Created
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="3" class="text-center py-4">
+                            No Database Backup Available
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="alert alert-info mb-0">
+            Backup files are stored in the
+            <strong>database_backups</strong> folder inside your Django project.
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

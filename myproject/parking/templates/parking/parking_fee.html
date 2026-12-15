@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parking Fee Management</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f5f7fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #172554;
+        }
+
+        .page-title {
+            color: #172554;
+            font-weight: 700;
+        }
+
+        .summary-card {
+            border: none;
+            border-radius: 12px;
+        }
+
+        .table-card {
+            border: none;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark px-4 py-3">
+    <a href="/" class="navbar-brand fw-bold">
+        Parking Management System
+    </a>
+
+    <a href="/" class="btn btn-outline-light btn-sm">
+        Dashboard
+    </a>
+</nav>
+
+<div class="container py-4">
+
+    <h3 class="page-title">Parking Fee Management</h3>
+
+    <p class="text-muted mb-4">
+        Calculate parking charges and manage payment status.
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card summary-card shadow-sm p-3">
+                <small class="text-muted">Total Parking Fees</small>
+                <h3 class="fw-bold mt-2">₹{{ total_fee }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card summary-card shadow-sm p-3">
+                <small class="text-muted">Collected Amount</small>
+                <h3 class="fw-bold text-success mt-2">₹{{ collected_amount }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card summary-card shadow-sm p-3">
+                <small class="text-muted">Pending Amount</small>
+                <h3 class="fw-bold text-danger mt-2">₹{{ pending_amount }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card table-card shadow-sm p-4">
+
+        <h5 class="fw-bold mb-3">Completed Parking Records</h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Parking Token</th>
+                        <th>Vehicle Number</th>
+                        <th>Vehicle Type</th>
+                        <th>Entry Time</th>
+                        <th>Exit Time</th>
+                        <th>Parking Fee</th>
+                        <th>Payment Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                    <tr>
+                        <td>{{ record.parking_token }}</td>
+
+                        <td>{{ record.vehicle.vehicle_number }}</td>
+
+                        <td>{{ record.vehicle.get_vehicle_type_display }}</td>
+
+                        <td>{{ record.entry_time|date:"d-m-Y H:i" }}</td>
+
+                        <td>{{ record.exit_time|date:"d-m-Y H:i" }}</td>
+
+                        <td class="fw-bold">
+                            ₹{{ record.parking_fee }}
+                        </td>
+
+                        <td>
+                            {% if record.payment_status == "PAID" %}
+                                <span class="badge bg-success">Paid</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if record.payment_status == "PENDING" %}
+                                <form method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="record_id" value="{{ record.id }}">
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        Mark Paid
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="text-success small fw-bold">Completed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="8" class="text-center py-4">
+                            No Completed Parking Records Available
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
